@@ -1,5 +1,11 @@
 ## 1.6.2
 
+- Use the prebuilt native library shipped for the target under
+  `prebuilt/<os>-<arch>/` instead of compiling the C++ in the build hook. The
+  hook prints which prebuilt it used. A target with no prebuilt and no
+  compiler now fails with an error naming both facts. Prebuilt libraries ship
+  for Linux (x64, arm64), macOS (x64, arm64) and Windows (x64); every other
+  target keeps compiling from source.
 - The leak tests count native allocations instead of reading process RSS.
   Counting is off unless a test turns it on. Buffers the Dart side passes to
   native code are now allocated by the native library, which does the
