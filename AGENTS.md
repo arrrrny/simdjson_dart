@@ -12,8 +12,9 @@ default. Selective batching is `SimdJsonDocument.atMany`; selective NDJSON is
 `existencePointers` check exact paths without materializing those subtrees.
 
 Does not encode. Does not run on web, Android, or iOS: `pubspec.yaml`
-declares linux, macos, and windows, and `hook/build.dart` compiles the host
-C++ library only (`CBuilder`). Do not repeat the old blanket claim that
+declares linux, macos, and windows, and `hook/build.dart` uses the host's
+prebuilt native library when one ships (`prebuilt/<os>-<arch>/`) and
+otherwise compiles it (`CBuilder`). Do not repeat the old blanket claim that
 stable Flutter cannot run build hooks: a Flutter 3.41.2 package test on
 macOS resolves this package, builds the native asset, and executes a decode.
 That is evidence for the declared macOS host only, not for undeclared mobile
@@ -162,13 +163,18 @@ lib/src/ndjson_stream.dart  full-decode/selective NDJSON stream + file
 lib/src/bindings.dart    @Native FFI (not exported)
 src/simdjson_shim.cpp    C ABI
 src/third_party/simdjson vendored amalgamation
-hook/build.dart          CBuilder.library, C++17, assetName src/bindings.dart
+hook/build.dart          prebuilt/<os>-<arch>/ when shipped, else CBuilder
+hook/prebuilt.dart       the prebuilt target key, file name and lookup
+prebuilt/                one directory per <os>-<arch> target
 example/                 usage
 test/                    dart test
 ```
 
-`dart run`, `dart test`, and `dart build` compile the shim; a C++17
-toolchain must be present (Xcode CLT, gcc/clang, or MSVC). SDK `^3.10.0`.
+`dart run`, `dart test`, and `dart build` use the prebuilt library shipped
+for the host target when there is one, so they need no C++ toolchain on
+linux/macos/windows x64 and arm64 as shipped; any other target compiles the
+shim and needs a C++17 toolchain (Xcode CLT, gcc/clang, or MSVC).
+SDK `^3.10.0`.
 
 ```
 dart pub get

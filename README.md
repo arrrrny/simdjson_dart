@@ -422,9 +422,12 @@ a 213 MB high-water mark for the simdjson run and 202 MB for
 ## Platform support
 
 Dart 3.10+ with build hooks. `dart run`, `dart test`, and `dart build`
-compile the C++ automatically and need a C++17 toolchain (Xcode CLT, gcc or
-clang, or MSVC). Developed and verified on macOS arm64. CI covers Linux,
-macOS, and Windows.
+use the prebuilt native library shipped for the target under
+`prebuilt/<os>-<arch>/` when there is one, and otherwise compile the C++
+automatically, which needs a C++17 toolchain (Xcode CLT, gcc or clang, or
+MSVC). The build hook prints which prebuilt it used; a target with no
+prebuilt and no compiler fails with an error naming both. Developed and
+verified on macOS arm64. CI covers Linux, macOS, and Windows.
 
 Build hooks are stable in Flutter since 3.38. The workflow in
 `.github/workflows/flutter-compat.yaml` generates a Flutter app that depends
